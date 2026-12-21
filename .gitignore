@@ -1,0 +1,85 @@
+
+# ==================================
+# PYTHON
+# ==================================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ==================================
+# AMBIENTES VIRTUAIS
+# ==================================
+venv/
+.venv/
+env/
+ENV/
+
+# ==================================
+# TESTES E COBERTURA
+# ==================================
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# ==================================
+# DISTRIBUIÇÃO E PACOTES
+# ==================================
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ==================================
+# EDITORES E IDEs
+# ==================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ==================================
+# SISTEMA OPERACIONAL
+# ==================================
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+
+# ==================================
+# LOGS E TEMPORÁRIOS
+# ==================================
+*.log
+*.tmp
+*.bak
+*.old
+
+# ==================================
+# SEGREDOS E CONFIGURAÇÕES LOCAIS
+# ==================================
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+
+# ==================================
+# RELATÓRIOS GERADOS
+# ==================================
+reports/*.json
+
+
+# ==================================
+# EVITAR CHECKS PADRAO DO PYTHON PARA
+# VERSIONAMENTO DESNECESSARIO
+# ==================================
+.pyre/
+.mypy_cache/
+.ruff_cache/
+
+# Arquivos de sistema iOS/macOS
+._*
