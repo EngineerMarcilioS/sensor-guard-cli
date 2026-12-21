@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+- Resumo visual HTML opcional com `--html`: cartões de indicadores,
+  semáforo por sensor, Pareto de ocorrências, carta de controle,
+  série temporal e histograma em SVG embutido, arquivo único e
+  zero dependências. O JSON continua sendo o contrato de dados.
+
 ## 1.0.0
 - Projeto renomeado de DataPulse para sensor-guard-cli, pacote interno `sensor_guard_cli`.
 - Documentação completa: formato de entrada, decisões estatísticas,

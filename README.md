@@ -19,6 +19,10 @@ sensor-guard-cli is a lightweight Python application for analyzing industrial se
 - Configurable command-line interface.
 - Temporal analysis: stuck-sensor runs and slow drift detection.
 - Shewhart control chart per sensor, with out-of-control points.
+- Optional visual HTML summary (`--html`): KPI cards, per-sensor status,
+  occurrence Pareto by sensor, Shewhart control chart, time series and
+  histogram as embedded SVG, in a single dependency-free file, with
+  dark charts by default and a light/dark toggle.
 - Automated unit and integration tests using `unittest`.
 
 ## Project structure
@@ -34,8 +38,9 @@ sensor-guard-cli/
 |   |-- statistics.py
 |   |-- anomalies.py
 |   |-- operational_limits.py
-||   |-- temporal.py
+|   |-- temporal.py
 |   |-- control_chart.py
+|   |-- html_report.py
 |   `-- reporter.py
 |-- data/
 |   |-- .gitkeep
@@ -53,7 +58,7 @@ sensor-guard-cli/
 |   |-- test_operational_limits.py
 |   |-- test_temporal.py
 |   |-- test_control_chart.py
-|   |-- test_statistics.py
+|   |-- test_html_report.py
 |   |-- test_missing.csv
 |   `-- test_invalid.csv
 |-- reports/
@@ -77,6 +82,7 @@ sensor-guard-cli/
 | `temporal.py` | Detects stuck sensors and slow drift over time. |
 | `control_chart.py` | Shewhart control limits and out-of-control points per sensor. |
 | `reporter.py` | Writes results in JSON format. |
+| `html_report.py` | Generates the optional visual HTML summary with embedded SVG charts. |
 | `main.py` | Coordinates the analysis pipeline. |
 | `__main__.py` | Exposes the command-line interface. |
 
@@ -130,6 +136,7 @@ Default configuration:
 | `--threshold` | Z-score anomaly detection threshold. | `3.0` |
 | `--iqr-factor` | IQR multiplier used to define anomaly bounds. | `1.5` |
 | `--limits` | CSV file containing per-sensor operational limits. | Disabled |
+| `--html [path]` | Also generate the visual HTML summary. | Disabled; `reports/report.html` when given without a path |
 
 Example with custom anomaly-detection parameters:
 
@@ -145,7 +152,7 @@ Run all tests from the project root:
 python -m unittest discover -s tests -v
 ```
 
-The current test suite contains 60 tests covering data quality, descriptive statistics, Z-score and IQR detection, operational limits, temporal analysis, Shewhart control charts, report generation, and pipeline and CLI integration.
+The current test suite contains 62 tests covering data quality, descriptive statistics, Z-score and IQR detection, operational limits, temporal analysis, Shewhart control charts, report generation, and pipeline and CLI integration.
 
 ## Z-score interpretation
 
@@ -252,6 +259,12 @@ Run the analysis with operational limits enabled:
 python -m sensor_guard_cli --limits data/sensor_limits.csv
 ```
 
+Add `--html` to also generate the visual summary at `reports/report.html` (or `--html path/to/file.html`):
+
+```bash
+python -m sensor_guard_cli --limits data/sensor_limits.csv --html
+```
+
 ## JSON report
 
 The generated JSON report contains:
@@ -309,7 +322,7 @@ Real excerpt from the report generated with the demonstration data and operation
 
 ## Project status
 
-The current version includes CSV ingestion, data-quality analysis, descriptive statistics, Z-score and IQR anomaly detection, per-sensor operational-limit validation, temporal analysis (stuck sensors and drift), Shewhart control charts, JSON reporting, a CLI, and automated tests.
+The current version includes CSV ingestion, data-quality analysis, descriptive statistics, Z-score and IQR anomaly detection, per-sensor operational-limit validation, temporal analysis (stuck sensors and drift), Shewhart control charts, JSON reporting, an optional visual HTML summary, a CLI, and automated tests.
 
 ## Error handling
 

@@ -41,6 +41,14 @@ def main():
         help="Caminho do CSV com limites operacionais dos sensores."
     )
 
+    parser.add_argument(
+        "--html",
+        nargs="?",
+        const="reports/report.html",
+        default=None,
+        help="Gera também o resumo visual HTML (caminho opcional)."
+    )
+
     args = parser.parse_args()
 
     if args.threshold <= 0:
@@ -55,7 +63,8 @@ def main():
             output_path=args.output,
             threshold=args.threshold,
             iqr_factor=args.iqr_factor,
-            limits_path=args.limits
+            limits_path=args.limits,
+            html_path=args.html
         )
 
     except (FileNotFoundError, ValueError) as error:
@@ -87,6 +96,8 @@ def main():
 
     print("==============================")
     print(f"Relatório gerado: {args.output}")
+    if args.html:
+        print(f"Resumo visual HTML: {args.html}")
     print("==============================")
 
 

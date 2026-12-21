@@ -6,6 +6,7 @@ from sensor_guard_cli.reporter import generate_report
 from sensor_guard_cli.operational_limits import load_sensor_limits, detect_operational_violations
 from sensor_guard_cli.temporal import detect_stuck_sensors, detect_drift
 from sensor_guard_cli.control_chart import control_chart
+from sensor_guard_cli.html_report import generate_html_report
 
 
 def run_pipeline(
@@ -14,6 +15,7 @@ def run_pipeline(
     threshold: float = 3.0,
     iqr_factor: float = 1.5,
     limits_path: str | None = None,
+    html_path: str | None = None,
 ) -> dict:
     """Executa o pipeline completo do sensor-guard-cli."""
     if iqr_factor <= 0:
@@ -48,6 +50,7 @@ def run_pipeline(
 
     operational_violations = []
     sensors_without_operational_limits = []
+    sensor_limits = None
     if limits_path is not None:
         sensor_limits = load_sensor_limits(limits_path)
         operational_result = detect_operational_violations(
@@ -71,4 +74,7 @@ def run_pipeline(
         drift=detect_drift(valid_measurements),
         control_charts=control_chart(valid_measurements)
     )
+    if html_path is not None:
+        generate_html_report(report, valid_measurements, html_path,
+                             operational_limits=sensor_limits)
     return report

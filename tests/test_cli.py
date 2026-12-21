@@ -42,7 +42,8 @@ class TestCLI(unittest.TestCase):
                     output_path="reports/report.json",
                     threshold=3.0,
                     iqr_factor=1.5,
-                    limits_path=None
+                    limits_path=None,
+            html_path=None
                 )
 
                 self.assertIn(
@@ -73,7 +74,8 @@ class TestCLI(unittest.TestCase):
                     output_path="reports/custom.json",
                     threshold=2.5,
                     iqr_factor=1.5,
-                    limits_path=None
+                    limits_path=None,
+            html_path=None
                 )
 
     def test_missing_input_file(self):
@@ -146,7 +148,8 @@ class TestCLI(unittest.TestCase):
                     output_path="reports/report.json",
                     threshold=3.0,
                     iqr_factor=2.0,
-                    limits_path=None
+                    limits_path=None,
+            html_path=None
                 )
 
     def test_invalid_iqr_factor_zero(self):
@@ -221,7 +224,8 @@ class TestCLI(unittest.TestCase):
                     output_path="reports/report.json",
                     threshold=3.0,
                     iqr_factor=1.5,
-                    limits_path="data/sensor_limits.csv"
+                    limits_path="data/sensor_limits.csv",
+            html_path=None
                 )
 
 if __name__ == "__main__":
