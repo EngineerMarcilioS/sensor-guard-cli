@@ -34,9 +34,9 @@ sensor-guard-cli/
 |   |-- statistics.py
 |   |-- anomalies.py
 |   |-- operational_limits.py
-|   |-- temporal.py
-   |-- control_chart.py
-   `-- reporter.py
+||   |-- temporal.py
+|   |-- control_chart.py
+|   `-- reporter.py
 |-- data/
 |   |-- .gitkeep
 |   |-- sensors.csv
@@ -51,11 +51,17 @@ sensor-guard-cli/
 |   |-- test_cli.py
 |   |-- test_loader.py
 |   |-- test_operational_limits.py
+|   |-- test_temporal.py
+|   |-- test_control_chart.py
+|   |-- test_statistics.py
 |   |-- test_missing.csv
 |   `-- test_invalid.csv
 |-- reports/
 |   `-- .gitkeep
 |-- README.md
+|-- LICENSE
+|-- CHANGELOG.md
+|-- pyproject.toml
 `-- .gitignore
 ```
 
@@ -85,7 +91,7 @@ The input CSV must contain these columns:
 
 | Column | Description | Example |
 |---|---|---|
-| `timestamp` | Measurement timestamp, kept as text. It is checked for presence and used in duplicate detection; it is not yet analyzed as a time series. | `2026-11-08 08:00:00` |
+| `timestamp` | Measurement timestamp, kept as text. It is checked for presence and used in duplicate detection; measurement order feeds the temporal analysis (stuck-sensor and drift detection) and the control chart. | `2026-11-08 08:00:00` |
 | `sensor_id` | Sensor identifier. Measurements are grouped by this value, so one identifier must always mean the same sensor and engineering unit. | `TEMP01` |
 | `value` | Numeric measurement value. | `25.0` |
 
@@ -139,7 +145,7 @@ Run all tests from the project root:
 python -m unittest discover -s tests -v
 ```
 
-The current test suite contains 60 tests covering data quality, descriptive statistics, Z-score and IQR detection, operational limits, report generation, and pipeline and CLI integration.
+The current test suite contains 60 tests covering data quality, descriptive statistics, Z-score and IQR detection, operational limits, temporal analysis, Shewhart control charts, report generation, and pipeline and CLI integration.
 
 ## Z-score interpretation
 
@@ -194,6 +200,9 @@ Running the application with the default statistical parameters and operational 
 | Sensors skipped by IQR | 0 |
 | Operational violations | 4 |
 | Sensors without operational limits | 0 |
+| Stuck sensors detected | 0 |
+| Drift detected | 1 |
+| Out-of-control points | 1 |
 
 The operational-limit configuration demonstrates both supported methods:
 
@@ -255,6 +264,9 @@ The generated JSON report contains:
 - `quality_issues`: data-quality problems identified during validation.
 - `operational_violations`: valid measurements outside their configured operational limits.
 - `sensors_without_operational_limits`: sensors without a configured limit entry.
+- `stuck_sensors`: runs of 5 or more identical consecutive values.
+- `drift`: sensors with a slow linear trend over time.
+- `control_charts`: Shewhart mean, control limits and out-of-control points per sensor.
 
 ### Example report (excerpt)
 
@@ -270,7 +282,10 @@ Real excerpt from the report generated with the demonstration data and operation
         "iqr_anomalies_detected": 4,
         "iqr_sensors_skipped": 0,
         "operational_violations_detected": 4,
-        "operational_sensors_without_limits": 0
+        "operational_sensors_without_limits": 0,
+        "stuck_sensors_detected": 0,
+        "drift_detected": 1,
+        "out_of_control_points": 1
     },
     "anomalies": [
         {
@@ -294,7 +309,7 @@ Real excerpt from the report generated with the demonstration data and operation
 
 ## Project status
 
-The current version includes CSV ingestion, data-quality analysis, descriptive statistics, Z-score and IQR anomaly detection, per-sensor operational-limit validation, JSON reporting, a CLI, and automated tests.
+The current version includes CSV ingestion, data-quality analysis, descriptive statistics, Z-score and IQR anomaly detection, per-sensor operational-limit validation, temporal analysis (stuck sensors and drift), Shewhart control charts, JSON reporting, a CLI, and automated tests.
 
 ## Error handling
 
@@ -306,6 +321,8 @@ The current version includes CSV ingestion, data-quality analysis, descriptive s
 ## Limitations
 
 - Temporal analysis uses measurement order: stuck-sensor detection flags runs of 5 or more identical values, and drift detection flags a linear trend whose estimated total change exceeds 2 standard deviations of the series. Both are heuristics with fixed thresholds, not yet configurable from the CLI.
+- Drift regression is computed over the sample index (measurement order), not over elapsed time (Δt). With irregular sampling intervals, the slope per measurement does not equal the slope per hour; evenly sampled series are assumed.
+- A detected drift does not distinguish sensor drift (calibration or hardware degradation) from process drift (the measured variable itself moving). The tool flags the trend; deciding the cause requires checking the sensor against a reference or the process conditions.
 - Z-score assumes the mean and standard deviation are meaningful summaries of the data. In small or strongly skewed samples, an extreme value inflates both and can mask itself.
 - Statistical anomalies and operational-limit violations answer different questions and may flag different measurements. Neither, alone, proves that a sensor is defective.
 
